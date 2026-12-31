@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-31T15:20:30.067145+00:00",
+  "generated_at": "2026-12-31T16:52:07.574918+00:00",
   "pkg_name": "mcp-eracun-hr",
   "pkg_version": "0.0.0-dev",
-  "core_version": "1.43.1",
+  "core_version": "1.44.1",
   "core_version_compatible": true,
   "exit_code": 1,
   "total_blocking": 0,
-  "total_warnings": 156,
+  "total_warnings": 160,
   "checks": [
     {
       "check_id": "CHECK_0",
@@ -47,7 +47,7 @@
       "skipped": false,
       "skip_reason": "",
       "blocking_count": 0,
-      "warning_count": 156,
+      "warning_count": 160,
       "findings": [
         {
           "check_id": "CHECK_1",
@@ -471,6 +471,13 @@
         },
         {
           "check_id": "CHECK_1",
+          "tag": "[MISSING]",
+          "severity": "WARNING",
+          "symbol": "mcp_einvoicing_core.en16931.EN16931ExtendedAddress",
+          "message": "Core symbol 'EN16931ExtendedAddress' is neither imported by mcp-eracun-hr nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
+        },
+        {
+          "check_id": "CHECK_1",
           "tag": "[OK]",
           "severity": "OK",
           "symbol": "mcp_einvoicing_core.en16931.EN16931ExtendedInvoice",
@@ -482,6 +489,13 @@
           "severity": "OK",
           "symbol": "mcp_einvoicing_core.en16931.EN16931ExtendedLineItem",
           "message": "Imported and used."
+        },
+        {
+          "check_id": "CHECK_1",
+          "tag": "[MISSING]",
+          "severity": "WARNING",
+          "symbol": "mcp_einvoicing_core.en16931.EN16931ExtendedParty",
+          "message": "Core symbol 'EN16931ExtendedParty' is neither imported by mcp-eracun-hr nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
         },
         {
           "check_id": "CHECK_1",
@@ -515,8 +529,22 @@
           "check_id": "CHECK_1",
           "tag": "[MISSING]",
           "severity": "WARNING",
+          "symbol": "mcp_einvoicing_core.en16931.EN16931PartyIdentifier",
+          "message": "Core symbol 'EN16931PartyIdentifier' is neither imported by mcp-eracun-hr nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
+        },
+        {
+          "check_id": "CHECK_1",
+          "tag": "[MISSING]",
+          "severity": "WARNING",
           "symbol": "mcp_einvoicing_core.en16931.EN16931PaymentMeans",
           "message": "Core symbol 'EN16931PaymentMeans' is neither imported by mcp-eracun-hr nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
+        },
+        {
+          "check_id": "CHECK_1",
+          "tag": "[MISSING]",
+          "severity": "WARNING",
+          "symbol": "mcp_einvoicing_core.en16931.EN16931PintInvoice",
+          "message": "Core symbol 'EN16931PintInvoice' is neither imported by mcp-eracun-hr nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
         },
         {
           "check_id": "CHECK_1",
@@ -1283,7 +1311,7 @@
           "tag": "[OK]",
           "severity": "OK",
           "symbol": "mcp-einvoicing-core",
-          "message": "Installed: 1.43.1 | Declared range: [xslt2]>=1.43.1,<2.0.0 | Compatible: True"
+          "message": "Installed: 1.44.1 | Declared range: [xslt2]>=1.44.1,<2.0.0 | Compatible: True"
         }
       ]
     },

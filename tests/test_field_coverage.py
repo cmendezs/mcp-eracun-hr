@@ -28,11 +28,16 @@ from tests.conftest import (
 NOT_WRITTEN = {
     f"tax_representative.{field}"
     for field in (
+        "legal_registration_id",
+        "legal_registration_id_scheme",
         "electronic_address",
         "electronic_address_scheme",
         "contact_name",
         "contact_phone",
         "contact_email",
+        "identifiers.0.id",
+        "identifiers.0.scheme_id",
+        "identifiers.0.scheme_name",
     )
 }
 
@@ -47,8 +52,10 @@ def _party(name: str, oib: str) -> dict[str, Any]:
         | {
             "address": _ADDRESS,
             "legal_registration_id": "080000000",
+            "legal_registration_id_scheme": "0088",
             "tax_registration_id": oib,
             "tax_registration_scheme": "FRE",
+            "identifiers": [{"id": "3855123456788", "scheme_id": "0088", "scheme_name": "n"}],
         }
     )
 
@@ -78,7 +85,13 @@ def _full() -> HRInvoice:
         cash_accounting_note="Obračun po naplaćenoj naknadi",
         tax_representative={"name": "R", "address": _ADDRESS, "vat_id": f"HR{BUYER_OIB}"}
         | _CONTACT
-        | {"electronic_address": "x", "electronic_address_scheme": "9934"},
+        | {
+            "electronic_address": "x",
+            "electronic_address_scheme": "9934",
+            "legal_registration_id": "080000000",
+            "legal_registration_id_scheme": "0088",
+            "identifiers": [{"id": "x", "scheme_id": "0088", "scheme_name": "n"}],
+        },
         ubl_extensions=['<x:a xmlns:x="urn:example:test">1</x:a>'],
         payment_means={
             "type_code": "30",

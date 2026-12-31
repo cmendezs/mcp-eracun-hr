@@ -121,6 +121,7 @@ def test_seller_outside_the_vat_system() -> None:
         "vat_id": None,
         "tax_registration_id": SELLER_OIB,
         "legal_registration_id": SELLER_OIB,
+        "legal_registration_id_scheme": "0088",
     }
     built = build(exempt_payload(seller=seller, cash_accounting_note=None))
     assert_passes(built)
@@ -234,6 +235,64 @@ def test_refusals(changes: dict[str, Any], fragment: str) -> None:
         build(**changes)
 
 
+@pytest.mark.parametrize(
+    "extra",
+    [
+        {"legal_registration_id": "080000000"},
+        {"legal_registration_id": "080000000", "legal_registration_id_scheme": "0088"},
+    ],
+)
+def test_tax_representative_registration_is_refused(extra: dict[str, str]) -> None:
+    """EN 16931 has no such term for a tax representative (BG-11)."""
+    representative = party("Zastupnik", BUYER_OIB) | {
+        "electronic_address": None,
+        "electronic_address_scheme": None,
+    }
+    with pytest.raises(DocumentGenerationError, match="name, address and vat_id only"):
+        build(tax_representative=representative | extra)
+
+
+UNIT = f"9934:{SELLER_OIB}::HR99:12345"
+
+
+@pytest.mark.usefixtures("rules")
+def test_party_identifiers_pass_rules_and_round_trip() -> None:
+    seller = party("Prodavatelj d.o.o.", SELLER_OIB) | {
+        "identifiers": [{"id": UNIT}, {"id": "3855123456788", "scheme_id": "0088"}]
+    }
+    buyer = party("Kupac d.o.o.", BUYER_OIB) | {"identifiers": [{"id": f"9934:{BUYER_OIB}"}]}
+    built = build(seller=seller, buyer=buyer)
+    assert_passes(built)
+    assert f"<cbc:ID>{UNIT}</cbc:ID>" in built.xml
+    assert 'schemeID="0088"' in built.xml
+    parsed = hr__parse_invoice(built.xml).invoice
+    assert [i.id for i in parsed.seller.identifiers] == [UNIT, "3855123456788"]
+    assert parsed.buyer.identifiers[0].id == f"9934:{BUYER_OIB}"
+    assert_round_trip(built)
+
+
+@pytest.mark.parametrize(
+    ("role", "identifiers", "fragment"),
+    [
+        ("buyer", [{"id": "a"}, {"id": "b"}], "one identifier"),
+        ("seller", [{"id": "a", "scheme_name": "CR"}], "scheme_name"),
+        ("seller", [{"id": "a", "scheme_id": "SEPA"}], "creditor_id"),
+        ("seller", [{"id": "a", "scheme_id": ""}], "empty scheme_id"),
+        ("buyer", [{"id": " a "}], "spaces"),
+        ("tax_representative", [{"id": "a"}], "name, address and vat_id only"),
+    ],
+)
+def test_identifiers_that_cannot_be_written_are_refused(
+    role: str, identifiers: list[dict[str, str]], fragment: str
+) -> None:
+    oib = SELLER_OIB if role == "seller" else BUYER_OIB
+    changed = party("A", oib) | {"identifiers": identifiers}
+    if role == "tax_representative":
+        changed |= {"electronic_address": None, "electronic_address_scheme": None}
+    with pytest.raises(DocumentGenerationError, match=fragment):
+        build(**{role: changed})
+
+
 def test_wrong_type_code_is_refused() -> None:
     with pytest.raises(ValidationError, match="invoice_type_code"):
         build(invoice_type_code="381")
@@ -246,6 +305,10 @@ def test_wrong_type_code_is_refused() -> None:
         ({"seller": party("A", SELLER_OIB) | {"vat_id": "HR12345678901"}}, "seller.vat_id"),
         ({"seller_contact": {"id": "12345678901", "name": "x"}}, "seller_contact.id"),
         ({"hr_tax_total": "0"}, "go together"),
+        (
+            {"seller": party("A", SELLER_OIB) | {"identifiers": [{"id": "9934:12345678901"}]}},
+            "seller.identifiers.0.id",
+        ),
     ],
 )
 def test_bad_input_is_refused(changes: dict[str, Any], fragment: str) -> None:

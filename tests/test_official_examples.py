@@ -53,6 +53,16 @@ def test_examples_are_present() -> None:
     assert len(EXAMPLES) == 20
 
 
+def test_business_unit_identifier_of_the_official_example_is_read() -> None:
+    name = next((n for n in EXAMPLES if n.endswith("Poslovna jedinica.xml")), None)
+    if name is None:
+        pytest.skip("specs/ is not available")
+    invoice = parse_invoice(_corrected(EXAMPLES[name]).encode()).invoice
+    assert [i.id for i in invoice.buyer.identifiers] == [
+        f"9934:{BUYER_OIB}::HR99:šifra poslovne jedinice"
+    ]
+
+
 @pytest.mark.usefixtures("rules")
 @pytest.mark.parametrize("name", sorted(EXAMPLES))
 def test_official_example(name: str) -> None:

@@ -153,6 +153,10 @@ Parameters are listed in [`docs/TOOLS.md`](docs/TOOLS.md).
 `ready_to_send` is true only when the CIUS-HR and EN 16931 rules ran and passed, and the schema
 check did not fail. When rules cannot run, the status is `unavailable`, never a pass.
 
+**Business units** go in `identifiers` of the seller or buyer (BT-29, BT-46), for example
+`{"id": "9934:10000000018::HR99:12345"}` without `scheme_id`. Other identifiers may carry an
+ISO 6523 `scheme_id`, for example `0088` for a GLN.
+
 **Totals are inputs.** Totals and both VAT breakdowns are checked by the rules, not calculated.
 Amounts have at most two decimals; an amount with more is refused, because it would be rounded.
 
@@ -164,9 +168,10 @@ Amounts have at most two decimals; an amount with more is refused, because it wo
 - No transmission (AS4, access point or provider), no signing, no fiscalisation, no eReporting,
   no directory lookup.
 - UBL only, no CII.
-- Not mapped, so neither written nor read: business unit identifiers
-  (`cac:PartyIdentification`), party trade names, payment method text (BT-82), the VAT point
-  date (BT-7) and the delivery address.
+- Not mapped, so neither written nor read: party trade names (BT-28, BT-45), payment method
+  text (BT-82), the VAT point date (BT-7) and the delivery address.
+- A buyer takes one identifier. An identifier takes no scheme name, and the tax representative
+  takes no identifier.
 - The fiscalisation request has no signature and was never accepted by the service.
 
 ## Architecture

@@ -64,7 +64,19 @@ def _dropped(invoice: HRInvoice) -> Iterator[str]:
     for attachment in invoice.attachments:
         if attachment.content_base64 is None and (attachment.mime_code or attachment.filename):
             yield f"attachments {attachment.id}: mime_code and filename need content_base64."
+    if len(invoice.buyer.identifiers) > 1:
+        yield "buyer.identifiers takes one identifier (BT-46)."
     for role, party in (("seller", invoice.seller), ("buyer", invoice.buyer)):
+        for identifier in party.identifiers:
+            if identifier.scheme_name is not None:
+                yield f"{role}.identifiers: scheme_name is not in BT-29 or BT-46; use scheme_id."
+            if identifier.scheme_id == "SEPA":
+                yield (
+                    f"{role}.identifiers: scheme SEPA is the creditor identifier, "
+                    "set payment_means.creditor_id."
+                )
+            if identifier.scheme_id == "" or identifier.id != identifier.id.strip():
+                yield f"{role}.identifiers: empty scheme_id or spaces around id."
         if party.electronic_address_scheme and not party.electronic_address:
             yield f"{role}.electronic_address_scheme needs electronic_address."
 
@@ -110,7 +122,9 @@ def hr__generate_invoice(invoice: HRInvoiceInput) -> BuiltInvoice:
     operator's OIB (id) and name, and a KPD code per line (classifications with list_id CG).
     Lines in category E or O need hr_category and an exemption reason (hr__list_vat_categories);
     category E also needs hr_tax_total and hr_tax_lines. All totals are inputs and are checked
-    by the rules, not calculated. Amounts have at most two decimals. Unknown field names and
+    by the rules, not calculated. Business units go in seller.identifiers or buyer.identifiers
+    as id "9934:OIB::HR99:code" without scheme_id; other identifiers may carry an ISO 6523
+    scheme_id; the buyer takes one. Amounts have at most two decimals. Unknown field names and
     invalid OIBs are refused. This tool sends and signs nothing.
     """
     return _build(invoice, INVOICE_TYPE_CODES)

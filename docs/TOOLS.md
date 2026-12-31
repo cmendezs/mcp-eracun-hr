@@ -51,7 +51,9 @@ electronic_address values (scheme 9934 is followed by the OIB), seller_contact w
 operator's OIB (id) and name, and a KPD code per line (classifications with list_id CG).
 Lines in category E or O need hr_category and an exemption reason (hr__list_vat_categories);
 category E also needs hr_tax_total and hr_tax_lines. All totals are inputs and are checked
-by the rules, not calculated. Amounts have at most two decimals. Unknown field names and
+by the rules, not calculated. Business units go in seller.identifiers or buyer.identifiers
+as id "9934:OIB::HR99:code" without scheme_id; other identifiers may carry an ISO 6523
+scheme_id; the buyer takes one. Amounts have at most two decimals. Unknown field names and
 invalid OIBs are refused. This tool sends and signs nothing.
 
 | Parameter | Type | Required | Default | Description |

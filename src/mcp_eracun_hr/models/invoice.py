@@ -24,9 +24,6 @@ from mcp_eracun_hr.constants import CIUS_HR_PROFILE, HR_EXTENSION_NS
 class HRParty(EN16931Party):
     """Trading party. ``vat_id`` of a Croatian VAT payer is ``HR`` followed by the OIB."""
 
-    legal_registration_id: str | None = Field(
-        None, min_length=1, description="Legal registration identifier (BT-30 / BT-47)"
-    )
     tax_registration_id: str | None = Field(
         None,
         min_length=1,
@@ -148,6 +145,12 @@ class HRInvoiceInput(HRInvoice):
                 errors.append(
                     _check_oib(party.electronic_address.split(":")[0], f"{role}.electronic_address")
                 )
+        for role, party in (("seller", self.seller), ("buyer", self.buyer)):
+            for index, identifier in enumerate(party.identifiers):
+                # "9934:OIB", optionally "::HR99:" and a business unit code.
+                if identifier.scheme_id is None and identifier.id.startswith("9934:"):
+                    where = f"{role}.identifiers.{index}.id"
+                    errors.append(_check_oib(identifier.id.split(":")[1], where))
         if self.seller_contact and self.seller_contact.id:
             errors.append(_check_oib(self.seller_contact.id, "seller_contact.id"))
         if found := [e for e in errors if e]:

@@ -18,7 +18,7 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
 ]
 dependencies = [
-    "mcp-einvoicing-core[xslt2]>=1.43.1,<2.0.0",
+    "mcp-einvoicing-core[xslt2]>=1.44.1,<2.0.0",
     # run_in_thread, needed to keep Saxon on the main thread
     "fastmcp>=3.3.0",
     # Europe/Zagreb on systems without a time zone database

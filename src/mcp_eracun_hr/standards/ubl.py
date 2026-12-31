@@ -66,12 +66,6 @@ def _national_category(category: etree._Element, item: Any) -> None:
 class HRUBLSerializer(EN16931ExtendedUBLSerializer):
     """CIUS-HR UBL output."""
 
-    def _get_party_legal_entity_company_id(
-        self, party: EN16931Party
-    ) -> tuple[str, str | None] | None:
-        value = getattr(party, "legal_registration_id", None)
-        return (value, None) if value else None
-
     def _get_party_tax_schemes(self, party: EN16931Party) -> list[tuple[str, str]]:
         schemes = super()._get_party_tax_schemes(party)
         if registration := getattr(party, "tax_registration_id", None):
@@ -198,9 +192,6 @@ class HRUBLParser(EN16931ExtendedUBLParser):
             party = root.find(f"cac:{wrapper}/cac:Party", NS)
             if party is None:
                 continue
-            parsed[field]["legal_registration_id"] = _text(
-                party, "cac:PartyLegalEntity/cbc:CompanyID"
-            )
             for scheme in party.findall("cac:PartyTaxScheme", NS):
                 code = _text(scheme, "cac:TaxScheme/cbc:ID") or ""
                 number = _text(scheme, "cbc:CompanyID")
