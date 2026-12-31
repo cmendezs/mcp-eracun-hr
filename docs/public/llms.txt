@@ -1,0 +1,17 @@
+# mcp-eracun-hr
+
+> Croatian eRacun (CIUS-HR): build, validate and read UBL invoices
+
+## Docs
+
+- [Overview](https://cmendezs.github.io/mcp-eracun-hr/): the full README: what this server does, installation, configuration, available tools
+- [Tools](https://cmendezs.github.io/mcp-eracun-hr/tools/): full MCP tool reference
+- [Changelog](https://cmendezs.github.io/mcp-eracun-hr/changelog/): version history
+- [Contributing](https://cmendezs.github.io/mcp-eracun-hr/contributing/): dev setup and PR checklist
+- [Security](https://cmendezs.github.io/mcp-eracun-hr/security/): vulnerability disclosure policy
+
+## Links
+
+- [PyPI](https://pypi.org/project/mcp-eracun-hr/)
+- [MCP registry](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.cmendezs/mcp-eracun-hr)
+- [GitHub](https://github.com/cmendezs/mcp-eracun-hr)

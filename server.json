@@ -1,0 +1,21 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.cmendezs/mcp-eracun-hr",
+  "description": "Croatian eRacun (CIUS-HR): build, validate and read UBL invoices",
+  "repository": {
+    "url": "https://github.com/cmendezs/mcp-eracun-hr",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "mcp-eracun-hr",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ],
+  "tools": []
+}
