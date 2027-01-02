@@ -15,6 +15,7 @@ from pathlib import Path
 from mcp_einvoicing_core.rules_loader import (
     RulesUnavailableError,
     load_rules,
+    read_rules_version,
     rules_file,
     rules_folder,
 )
@@ -57,6 +58,15 @@ def _codes(path: Path, mtime_ns: int) -> frozenset[str]:
     if not match:
         raise RulesUnavailableError("The compiled rules hold no KPD code list.")
     return frozenset(match.group(1).split())
+
+
+def release_of(env: str) -> str | None:
+    """The release of the compiled rules in the folder that *env* names.
+
+    Raises:
+        RulesUnavailableError: The folder or its version is missing.
+    """
+    return read_rules_version(rules_folder(env), env)
 
 
 def kpd_codes(env: str) -> frozenset[str]:

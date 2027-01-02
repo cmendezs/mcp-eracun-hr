@@ -28,13 +28,14 @@ class OibCheck(BaseModel):
 
 
 class KpdCheck(BaseModel):
-    """``listed`` is null when no code list was available to look in."""
+    """``listed`` is null when the code list of the release for the date was not available."""
 
     code: str
     format_ok: bool
     listed: bool | None = None
     status: str
     rules_version_expected: str
+    rules_version_found: str | None = None
     note: str = (
         "The list is read from your compiled rules. It states codes only, no descriptions. "
         "The list is chosen by date (an inference of this package)."
@@ -85,11 +86,16 @@ def hr__check_kpd_code(code: str, invoice_date: date | None = None) -> KpdCheck:
     env, version = rules.rule_set_for(invoice_date or date.today())
     format_ok = bool(_KPD.fullmatch(code))
     listed: bool | None = None
+    found: str | None = None
     status = "not a KPD code format" if not format_ok else "listed"
     if format_ok:
         try:
-            listed = code in rules.kpd_codes(env)
-            status = "listed" if listed else "not listed"
+            found = rules.release_of(env)
+            if found != version:
+                status = f"unavailable: the rules in {env} are {found}; this date needs {version}."
+            else:
+                listed = code in rules.kpd_codes(env)
+                status = "listed" if listed else "not listed"
         except (RulesUnavailableError, OSError, UnicodeDecodeError) as exc:
             status = f"unavailable: {exc}"
     return KpdCheck(
@@ -98,6 +104,7 @@ def hr__check_kpd_code(code: str, invoice_date: date | None = None) -> KpdCheck:
         listed=listed,
         status=status,
         rules_version_expected=version,
+        rules_version_found=found,
     )
 
 

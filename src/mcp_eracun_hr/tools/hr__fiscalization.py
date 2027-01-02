@@ -23,8 +23,9 @@ from pydantic import BaseModel
 
 from mcp_eracun_hr.constants import FISCAL_NS
 from mcp_eracun_hr.models.invoice import HRInvoice, HRParty
-from mcp_eracun_hr.standards.ubl import exact
+from mcp_eracun_hr.standards.ubl import NS, exact
 from mcp_eracun_hr.tools.hr__parse import parse_invoice
+from mcp_eracun_hr.validators.xml_input import read_invoice_root
 
 SOAP_NS = "http://schemas.xmlsoap.org/soap/envelope/"
 _ZAGREB = ZoneInfo("Europe/Zagreb")
@@ -42,7 +43,8 @@ class FiscalizationRequest(BaseModel):
         "EXPERIMENTAL and UNSIGNED: the service refuses it as it is. It needs an XAdES-B "
         "signature with your fiscalisation certificate, and the format was never tested "
         "against the Tax Administration. It was not checked against the schema, and the "
-        "invoices were not validated: run hr__validate_invoice. Nothing was sent."
+        "invoices were not validated: run hr__validate_invoice. Nothing was sent. Data with "
+        "no field in the request is left out."
     )
 
 
@@ -252,6 +254,31 @@ def build_request(
     )
 
 
+def _read_for_request(data: bytes) -> HRInvoice:
+    """Read an invoice, and refuse it when data the request has a field for would be lost."""
+    invoice = parse_invoice(data).invoice
+    root = read_invoice_root(data)
+
+    def values(path: str) -> list[str]:
+        return [(e.text or "").strip() for e in root.findall(path, NS)]
+
+    lost = []
+    preceding = values("cac:BillingReference/cac:InvoiceDocumentReference/cbc:ID")
+    if len(preceding) > 1 or any(p != invoice.preceding_invoice_reference for p in preceding):
+        lost.append("more than one preceding invoice (BT-25)")
+    iban = invoice.payment_means.iban if invoice.payment_means else None
+    if any(a != iban for a in values("cac:PaymentMeans/cac:PayeeFinancialAccount/cbc:ID")):
+        lost.append("more than one payment account (BT-84)")
+    if root.find(".//cac:Price/cac:AllowanceCharge/cbc:BaseAmount", NS) is not None:
+        lost.append("the gross price (BT-148)")
+    if lost:
+        raise DocumentGenerationError(
+            f"Not built. {invoice.invoice_number}: the request would leave out {', '.join(lost)}, "
+            "which this package does not read."
+        )
+    return invoice
+
+
 def hr__build_fiscalization_request(
     invoices_xml: list[str],
     direction: Literal["I", "U"],
@@ -262,7 +289,8 @@ def hr__build_fiscalization_request(
     invoices_xml: 1 to 100 UBL invoices or credit notes (CIUS-HR). direction: I for invoices
     you issued (same seller in all), U for invoices you received (same buyer in all). sent_at
     defaults to now, in Croatian time. The XML needs a signature before the Tax Administration
-    would accept it, and has not been tested with that service. Nothing is sent.
+    would accept it, and has not been tested with that service. Nothing is sent. An invoice
+    with several preceding invoices or payment accounts, or with a gross price, is refused.
     """
-    invoices = [parse_invoice(xml.encode("utf-8")).invoice for xml in invoices_xml]
+    invoices = [_read_for_request(xml.encode("utf-8")) for xml in invoices_xml]
     return build_request(invoices, direction, sent_at)

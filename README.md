@@ -37,10 +37,12 @@ uv sync --all-extras
 |---|---|---|
 | `HR_CIUS_2026_RULES_DIR` | CIUS-HR rules 13032026-2, used for invoices dated before 2027-01-01 | `HR-CIUS-EXT-EN16931-UBL.xslt` and `release.json` |
 | `HR_CIUS_2027_RULES_DIR` | CIUS-HR rules 21122026, used for invoices dated from 2027-01-01 | the same |
-| `HR_UBL_XSD_DIR` | Schema check with the Croatian UBL 2.1 extension | `common/` and `maindoc/` |
+| `HR_UBL_XSD_DIR` | Schema check with the Croatian UBL 2.1 extension (needed for a valid result) | `common/` and `maindoc/` |
 
-Without the rules for its date, no invoice is ever reported valid. The choice by issue date is
-this package's inference from the names of the rule releases. The EN 16931 rules come with
+No invoice is reported valid without all of these: the rules of the release for its date (the
+version in `release.json` is compared) and the schemas. The release notes of 21122026 state that
+its product code list applies from 2027-01-01; that the issue date decides which release applies
+is this package's inference. The EN 16931 rules come with
 `mcp-einvoicing-core` and need no configuration.
 
 This package does not ship the Croatian rules or schemas, because their files carry no licence
@@ -140,7 +142,7 @@ this file. This server needs no secrets.
 - `hr__generate_invoice`: builds an invoice (82, 326, 380, 383, 384, 386 or 394) and validates it
 - `hr__generate_credit_note`: builds a credit note (381) and validates it
 - `hr__parse_invoice`: reads a UBL invoice or credit note into structured data
-- `hr__validate_invoice`: CIUS-HR rules, EN 16931 rules and, optionally, the schema
+- `hr__validate_invoice`: CIUS-HR rules, EN 16931 rules, the schema and the HR VAT breakdown
 - `hr__validate_oib`: check digit of an OIB
 - `hr__check_kpd_code`: looks a KPD code up in the list inside your compiled rules
 - `hr__list_business_processes`: business process types (P1 to P12, P99)
@@ -150,14 +152,18 @@ this file. This server needs no secrets.
 
 Parameters are listed in [`docs/TOOLS.md`](docs/TOOLS.md).
 
-`ready_to_send` is true only when the CIUS-HR and EN 16931 rules ran and passed, and the schema
-check did not fail. When rules cannot run, the status is `unavailable`, never a pass.
+`ready_to_send` is true only when every check ran and passed. When a check cannot run, or the
+compiled rules are of another release, the status is `unavailable`, never a pass.
 
 **Business units** go in `identifiers` of the seller or buyer (BT-29, BT-46), for example
 `{"id": "9934:10000000018::HR99:12345"}` without `scheme_id`. Other identifiers may carry an
 ISO 6523 `scheme_id`, for example `0088` for a GLN.
 
-**Totals are inputs.** Totals and both VAT breakdowns are checked by the rules, not calculated.
+**Totals are inputs.** Totals and VAT breakdowns are checked, not calculated. The official
+Croatian rules check only the sums of the HR VAT breakdown (`hr_tax_lines`). This package also
+compares its taxable amounts, codes, tax schemes, rates and tax amounts with the lines and
+document allowances and charges. Those results carry `PKG-HR-VAT-` identifiers and are not
+official rules; that every line belongs in the breakdown is inferred from the official examples.
 Amounts have at most two decimals; an amount with more is refused, because it would be rounded.
 
 **The official example invoices do not pass the rules as published:** their dates are before
@@ -168,8 +174,12 @@ Amounts have at most two decimals; an amount with more is refused, because it wo
 - No transmission (AS4, access point or provider), no signing, no fiscalisation, no eReporting,
   no directory lookup.
 - UBL only, no CII.
-- Not mapped, so neither written nor read: party trade names (BT-28, BT-45), payment method
-  text (BT-82), the VAT point date (BT-7) and the delivery address.
+- Not mapped, so neither written nor read, among others: party trade names (BT-28, BT-45),
+  payment method text (BT-82), the VAT point date (BT-7), the delivery address, a second
+  preceding invoice or payment account, the gross price (BT-148), and the order reference and
+  period of a line. `hr__parse_invoice` names the elements it did not read in
+  `unread_elements`. The fiscalisation request refuses an invoice with several preceding
+  invoices or payment accounts, or with a gross price; other unread data is left out of it.
 - A buyer takes one identifier. An identifier takes no scheme name, and the tax representative
   takes no identifier.
 - The fiscalisation request has no signature and was never accepted by the service.

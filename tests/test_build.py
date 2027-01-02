@@ -49,7 +49,9 @@ def errors(built: BuiltInvoice) -> set[str]:
 def assert_passes(built: BuiltInvoice) -> None:
     assert built.ready_to_send, built.validation.checks
     assert built.validation.status == "valid"
-    assert [c.passed for c in built.validation.checks] == [True, True, True]
+    names = ["cius-hr", "en16931", "ubl-2.1-hr-xsd", "hr-vat-breakdown"]
+    assert [c.name for c in built.validation.checks] == names[: 3 + ("HRTaxTotal" in built.xml)]
+    assert all(c.passed is True for c in built.validation.checks)
     assert CIUS_HR_PROFILE in built.xml
 
 

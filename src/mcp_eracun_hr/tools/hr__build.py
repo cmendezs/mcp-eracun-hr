@@ -121,11 +121,13 @@ def hr__generate_invoice(invoice: HRInvoiceInput) -> BuiltInvoice:
     electronic_address values (scheme 9934 is followed by the OIB), seller_contact with the
     operator's OIB (id) and name, and a KPD code per line (classifications with list_id CG).
     Lines in category E or O need hr_category and an exemption reason (hr__list_vat_categories);
-    category E also needs hr_tax_total and hr_tax_lines. All totals are inputs and are checked
-    by the rules, not calculated. Business units go in seller.identifiers or buyer.identifiers
-    as id "9934:OIB::HR99:code" without scheme_id; other identifiers may carry an ISO 6523
-    scheme_id; the buyer takes one. Amounts have at most two decimals. Unknown field names and
-    invalid OIBs are refused. This tool sends and signs nothing.
+    category E also needs hr_tax_total and hr_tax_lines. All totals are inputs, not calculated.
+    The rules check them; this package also compares hr_tax_lines with the lines and document
+    allowances and charges. ready_to_send needs both compiled rule sets and the UBL schemas.
+    Business units go in seller.identifiers or buyer.identifiers as id "9934:OIB::HR99:code"
+    without scheme_id; other identifiers may carry an ISO 6523 scheme_id; the buyer takes one.
+    Amounts have at most two decimals. Unknown field names and invalid OIBs are refused. This
+    tool sends and signs nothing.
     """
     return _build(invoice, INVOICE_TYPE_CODES)
 

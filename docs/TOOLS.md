@@ -11,7 +11,8 @@ EXPERIMENTAL: build an UNSIGNED eInvoice fiscalisation request. It cannot be sub
 invoices_xml: 1 to 100 UBL invoices or credit notes (CIUS-HR). direction: I for invoices
 you issued (same seller in all), U for invoices you received (same buyer in all). sent_at
 defaults to now, in Croatian time. The XML needs a signature before the Tax Administration
-would accept it, and has not been tested with that service. Nothing is sent.
+would accept it, and has not been tested with that service. Nothing is sent. An invoice
+with several preceding invoices or payment accounts, or with a gross price, is refused.
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
@@ -50,11 +51,13 @@ business_process (P1 to P12 or P99:label, see hr__list_business_processes), both
 electronic_address values (scheme 9934 is followed by the OIB), seller_contact with the
 operator's OIB (id) and name, and a KPD code per line (classifications with list_id CG).
 Lines in category E or O need hr_category and an exemption reason (hr__list_vat_categories);
-category E also needs hr_tax_total and hr_tax_lines. All totals are inputs and are checked
-by the rules, not calculated. Business units go in seller.identifiers or buyer.identifiers
-as id "9934:OIB::HR99:code" without scheme_id; other identifiers may carry an ISO 6523
-scheme_id; the buyer takes one. Amounts have at most two decimals. Unknown field names and
-invalid OIBs are refused. This tool sends and signs nothing.
+category E also needs hr_tax_total and hr_tax_lines. All totals are inputs, not calculated.
+The rules check them; this package also compares hr_tax_lines with the lines and document
+allowances and charges. ready_to_send needs both compiled rule sets and the UBL schemas.
+Business units go in seller.identifiers or buyer.identifiers as id "9934:OIB::HR99:code"
+without scheme_id; other identifiers may carry an ISO 6523 scheme_id; the buyer takes one.
+Amounts have at most two decimals. Unknown field names and invalid OIBs are refused. This
+tool sends and signs nothing.
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
@@ -88,8 +91,10 @@ Validate a UBL Invoice or CreditNote against CIUS-HR, on this machine.
 
 Runs the Croatian rules (from HR_CIUS_2026_RULES_DIR, or HR_CIUS_2027_RULES_DIR for issue
 dates from 2027-01-01), the CEN EN 16931 rules, and the UBL 2.1 schema with the HR
-extension when HR_UBL_XSD_DIR is set. Without the Croatian rules status is "unavailable"
-and valid is never true. Nothing leaves the machine.
+extension (from HR_UBL_XSD_DIR). When the invoice has an HR VAT breakdown, this package
+also compares it with the lines (check "hr-vat-breakdown", not an official rule). When a
+check did not run, or the Croatian rules are of another release than the issue date
+needs, status is "unavailable" and valid is never true. Nothing leaves the machine.
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
